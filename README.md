@@ -29,7 +29,10 @@ Natural language database queries in English and Hebrew (עברית) with automa
 ### Prerequisites
 
 - Python 3.8 or higher
-- OpenAI API key ([Get one here](https://platform.openai.com/api-keys))
+- **OpenAI API key** - Generate one at: **https://platform.openai.com/api-keys**
+  - Click "Create new secret key"
+  - Copy the key immediately (it won't be shown again)
+  - Format: `sk-proj-...` or `sk-...`
 - Git (for cloning the repository)
 
 ### Installation
@@ -39,23 +42,24 @@ Natural language database queries in English and Hebrew (עברית) with automa
 git clone https://github.com/yourusername/database-analyst-agent.git
 cd database-analyst-agent
 
-# Run the setup script
+# Run the setup script (Linux/macOS/WSL only)
 ./setup.sh
 
 # Edit .env and add your OpenAI API key
 nano .env  # or use your preferred editor
-# Set: OPENAI_API_KEY=sk-...
+# Set: OPENAI_API_KEY=sk-your-actual-key-here
+# IMPORTANT: Remove any comments after the key!
 ```
 
 ### Running the Application
 
-**Option 1: Quick Start (Recommended)**
+**Option 1: Quick Start with Scripts (Linux/macOS/WSL)**
 ```bash
 ./start.sh
 # Opens web interface at http://localhost:5000
 ```
 
-**Option 2: Manual Start**
+**Option 2: Manual Start with Scripts**
 ```bash
 # Terminal 1 - Start MCP Server
 ./run_mcp_server.sh --http
@@ -65,10 +69,205 @@ nano .env  # or use your preferred editor
 # Open http://localhost:5000 in your browser
 ```
 
+**Option 3: Manual Start (Windows/All Platforms)**
+
+**Step 1: Setup (First Time Only)**
+
+**For Windows PowerShell:**
+```powershell
+cd database-analyst-agent
+
+# Create virtual environment
+python -m venv venv
+
+# Activate virtual environment
+.\venv\Scripts\Activate.ps1
+
+# Upgrade pip
+python -m pip install --upgrade pip
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Create data directory if it doesn't exist
+New-Item -ItemType Directory -Path data -Force
+
+# Create database
+python -c "import sqlite3; sql = open('data/schema_and_data.sql', 'r').read(); con = sqlite3.connect('data/shop.db'); con.executescript(sql); con.commit(); con.close(); print('Database created successfully')"
+
+# Copy .env.example to .env
+Copy-Item .env.example .env
+
+# Edit .env and add your OpenAI API key
+notepad .env
+```
+
+**For Windows CMD (Command Prompt):**
+```cmd
+cd database-analyst-agent
+
+rem Create virtual environment
+python -m venv venv
+
+rem Activate virtual environment
+venv\Scripts\activate.bat
+
+rem Upgrade pip
+python -m pip install --upgrade pip
+
+rem Install dependencies
+pip install -r requirements.txt
+
+rem Create data directory if it doesn't exist
+if not exist data mkdir data
+
+rem Create database
+python -c "import sqlite3; sql = open('data/schema_and_data.sql', 'r').read(); con = sqlite3.connect('data/shop.db'); con.executescript(sql); con.commit(); con.close(); print('Database created successfully')"
+
+rem Copy .env.example to .env
+copy .env.example .env
+
+rem Edit .env and add your OpenAI API key
+notepad .env
+```
+
+**For Linux/macOS:**
+```bash
+cd database-analyst-agent
+
+# Create virtual environment
+python3 -m venv venv
+
+# Activate virtual environment
+source venv/bin/activate
+
+# Upgrade pip
+pip install --upgrade pip
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Create data directory
+mkdir -p data
+
+# Create database
+python3 -c "import sqlite3; sql = open('data/schema_and_data.sql', 'r').read(); con = sqlite3.connect('data/shop.db'); con.executescript(sql); con.commit(); con.close(); print('Database created successfully')"
+
+# Copy .env.example to .env
+cp .env.example .env
+
+# Edit .env and add your OpenAI API key
+nano .env
+```
+
+**🔑 How to Set Your OpenAI API Key:**
+
+1. **Get your API key:**
+   - Visit: https://platform.openai.com/api-keys
+   - Click "Create new secret key"
+   - Give it a name (e.g., "Database Analyst Agent")
+   - Copy the key immediately (it won't be shown again!)
+
+2. **Add the key to .env file:**
+   - Open `.env` file in a text editor (notepad, nano, vim, etc.)
+   - Find the line: `OPENAI_API_KEY=your-openai-api-key-here`
+   - Replace `your-openai-api-key-here` with your actual key
+   - **IMPORTANT:** Remove any comments (text starting with #) after the key!
+   
+   ✅ **Correct format:**
+   ```
+   OPENAI_API_KEY=sk-proj-abc123xyz...
+   ```
+   
+   ❌ **Wrong format (will cause errors):**
+   ```
+   OPENAI_API_KEY=sk-proj-abc123xyz... #add your openai api key here
+   ```
+
+3. **Save the file** and close the editor
+
+**Step 2: Start Services**
+
+Open **two separate terminal windows**:
+
+**Terminal 1 - MCP Server:**
+
+*Windows PowerShell:*
+```powershell
+cd database-analyst-agent
+.\venv\Scripts\Activate.ps1
+python src/mcp_db_server.py
+```
+
+*Windows CMD:*
+```cmd
+cd database-analyst-agent
+venv\Scripts\activate.bat
+python src/mcp_db_server.py
+```
+
+*Linux/macOS:*
+```bash
+cd database-analyst-agent
+source venv/bin/activate
+python src/mcp_db_server.py
+```
+
+**Terminal 2 - Web Application:**
+
+*Windows PowerShell:*
+```powershell
+cd database-analyst-agent
+.\venv\Scripts\Activate.ps1
+python web_app.py
+```
+
+*Windows CMD:*
+```cmd
+cd database-analyst-agent
+venv\Scripts\activate.bat
+python web_app.py
+```
+
+*Linux/macOS:*
+```bash
+cd database-analyst-agent
+source venv/bin/activate
+python web_app.py
+```
+
+**Step 3: Access the Application**
+Open your browser and navigate to: **http://localhost:5000**
+
+You should see:
+- ✅ MCP Connected (green indicator)
+- Ready to answer database questions in English or Hebrew
+
 **Stop Services**
+Press `Ctrl+C` in each terminal window to stop the services.
+
+**Alternative stop methods:**
+
+*Linux/macOS/WSL (using script):*
 ```bash
 ./stop.sh
 ```
+
+*Windows PowerShell:*
+```powershell
+Get-Process python | Stop-Process -Force
+```
+
+*Windows CMD:*
+```cmd
+taskkill /F /IM python.exe
+```
+
+**Restart Services**
+If you need to restart (e.g., after updating .env file):
+1. Stop both services (Ctrl+C in both terminals)
+2. Start them again following Step 2 above
+3. Refresh your browser
 
 ---
 
